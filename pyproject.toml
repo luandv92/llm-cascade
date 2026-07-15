@@ -1,0 +1,75 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "llm-cascade"
+version = "0.1.0"
+description = "Free-first LLM routing for Python: local Ollama -> OpenRouter free models -> paid Anthropic API, with automatic fallback and a savings ledger."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [
+    { name = "luandv92" },
+]
+keywords = [
+    "llm",
+    "router",
+    "anthropic",
+    "claude",
+    "ollama",
+    "openrouter",
+    "cost-optimization",
+    "ai",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
+
+# Zero required third-party dependencies. `tomli` only backfills the stdlib
+# `tomllib` parser (added in Python 3.11) for older interpreters.
+dependencies = [
+    "tomli>=2.0.1; python_version < '3.11'",
+]
+
+[project.optional-dependencies]
+anthropic = [
+    "anthropic>=0.40.0",
+]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[project.urls]
+Homepage = "https://github.com/luandv92/llm-cascade"
+Repository = "https://github.com/luandv92/llm-cascade"
+Issues = "https://github.com/luandv92/llm-cascade/issues"
+Changelog = "https://github.com/luandv92/llm-cascade/blob/main/CHANGELOG.md"
+
+[project.scripts]
+llm-cascade = "llm_cascade.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/llm_cascade"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

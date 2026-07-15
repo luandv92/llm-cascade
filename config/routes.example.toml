@@ -1,0 +1,56 @@
+# Example llm-cascade configuration.
+#
+# Copy this file to one of:
+#   ~/.llm_cascade/routes.toml            (default location)
+#   any path, then set LLM_CASCADE_CONFIG=/path/to/routes.toml
+#
+# Every section is optional. Anything you omit falls back to the built-in
+# default shown in comments. Environment variables (see .env.example) always
+# take precedence over this file for the settings they control (API keys,
+# HTTP headers, the log path, and the free-cloud opt-in/kill-switch).
+
+# Override which concrete model id backs each named tier.
+[models]
+opus = "claude-opus-4-8"
+sonnet = "claude-sonnet-5"
+haiku = "claude-haiku-4-5"
+
+# USD price per 1M tokens, as [input, output]. Used only to compute the numbers
+# shown by `llm-cascade --stats` -- it does not affect what you're actually
+# billed by Anthropic.
+[pricing]
+claude-opus-4-8 = [5.0, 25.0]
+claude-sonnet-5 = [2.0, 10.0]
+claude-haiku-4-5 = [1.0, 5.0]
+
+# The policy: which tier handles each task name. Tiers are "trivial" (local
+# only, $0), "local" (local -> free cloud -> paid, safety net), "cheap" (free
+# cloud -> paid, manual-only tier), "light" (paid Sonnet, free-cloud opt-in),
+# and "heavy" (paid Opus, adaptive thinking). Add your own task names here --
+# anything not listed falls back to `default_task_tier`.
+[task_routes]
+classify = "local"
+extract = "local"
+summarize = "local"
+translate = "local"
+rewrite = "light"
+code = "heavy"
+review = "heavy"
+plan = "heavy"
+creative = "heavy"
+chat = "local"
+# my_custom_task = "heavy"
+
+# Tier used for any task name not found in [task_routes] above.
+default_task_tier = "light"
+
+# OpenRouter ":free" models tried in order for the free-cloud tier. Listed from
+# different providers so rate limits are uncorrelated -- if one is saturated,
+# the next is usually open.
+openrouter_models = [
+    "meta-llama/llama-3.3-70b-instruct:free",
+    "qwen/qwen3-next-80b-a3b-instruct:free",
+    "google/gemma-4-31b-it:free",
+    "nvidia/nemotron-3-super-120b-a12b:free",
+    "nousresearch/hermes-3-llama-3.1-405b:free",
+]
