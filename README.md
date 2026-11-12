@@ -87,6 +87,42 @@ code, review, plan, creative                   -> heavy
 Anything not in that table falls back to `default_task_tier` (`light` by
 default). See `config/routes.example.toml` for the full, commented schema.
 
+## Bounded agent workflow example
+
+[`examples/agent_workflow.py`](examples/agent_workflow.py) composes three roles
+using the existing `route()` API:
+
+```text
+goal -> planner -> worker -> reviewer -> accepted or rejected design
+          plan      code      review       (no execution or publication)
+```
+
+From a source checkout:
+
+```bash
+pip install -e .
+python examples/agent_workflow.py --demo
+# Explicitly opt in to real configured providers, which may incur API costs:
+python examples/agent_workflow.py --live --goal "Outline an API health check"
+```
+
+The demo uses fixed fixtures and needs no keys or network. It demonstrates
+handoffs and failure handling, not model quality. Live mode uses the configured
+task tiers and existing provider fallback. The workflow makes at most three
+router calls, limits output tokens per call, validates each role's JSON, and
+records the actual model, tier and reported cost. Provider fallback may make
+more than one provider request per router call; this is not a hard spending cap.
+A rejected review stays rejected, and malformed output stops the workflow.
+
+This is a small integration example, not a durable agent runtime or a guarantee
+against prompt injection. It has no tools, code execution, automatic repair
+loop, publishing or authority to change external systems. Treat live designs
+as material for human review. Avoid sending secrets or private source data to
+cloud providers. For monitoring, write an `accepted_at` ledger entry only after
+the required acceptance checks pass; keep attempt traces in a separate file.
+See the companion
+[accepted-result monitoring example](https://github.com/luandv92/outcome-watchdog/blob/main/examples/agent_outcomes.py).
+
 ## Configuration
 
 Configuration is resolved with this precedence (lowest to highest):
